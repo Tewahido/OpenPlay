@@ -1,0 +1,4 @@
+IF DB_ID('OpenPlayDb') IS NULL
+BEGIN
+  CREATE DATABASE OpenPlayDb;
+END;
