@@ -14,7 +14,7 @@ CREATE TABLE RefreshToken (
 )
 
 CREATE TABLE GameType(
-    GameTypeId INT PRIMARY KEY NOT NULL,
+    GameTypeId INT PRIMARY KEY IDENTITY(1,1),
     Name VARCHAR(50) NOT NULL
 );
 
