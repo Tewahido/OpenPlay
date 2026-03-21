@@ -1,3 +1,3 @@
-INSERT INTO GameTypes (GameTypeId, Name) VALUES
+INSERT INTO GameType (Name) VALUES
 ('Outdoor'),
 ('Indoor');
