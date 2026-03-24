@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace OpenPlay_API.Domain.Entities;
+﻿namespace OpenPlay_API.Domain.Entities;
 
 public partial class GamePlayer
 {
