@@ -4,6 +4,6 @@
     {
         static virtual string? RoutePrefix => null;
 
-        void Map(WebApplication app);
+        void Map(RouteGroupBuilder groupBuilder);
     }
 }
