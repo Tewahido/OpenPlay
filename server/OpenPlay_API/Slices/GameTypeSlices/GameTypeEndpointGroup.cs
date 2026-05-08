@@ -1,9 +1,12 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using OpenPlay_API.Domain.Entities;
-using OpenPlay_API.Infrastructure.Extensions;
 using OpenPlay_API.Slices.Common;
+using OpenPlay_API.Infrastructure.Extensions;
 using OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
+using OpenPlay_API.Slices.GameTypeSlices.DeleteGameType;
+
+
 
 namespace OpenPlay_API.Slices.GameTypeSlices;
 
@@ -13,7 +16,8 @@ public class GameTypes : IEndpointGroup
     {
         groupBuilder.RequireAuthorization();
 
-        groupBuilder.MapPost(CreateGameType);
+        groupBuilder.MapPostEndpoint(CreateGameType);
+        groupBuilder.MapDeleteEndpoint(DeleteGameType);
     }
 
     [EndpointSummary("Create GameType")]
@@ -23,5 +27,14 @@ public class GameTypes : IEndpointGroup
         var gameType = await sender.Send(command);
 
         return TypedResults.Created($"/{nameof(GameType)}/{gameType.GameTypeId}", gameType);
+    }
+
+    [EndpointSummary("Delete GameType")]
+    [EndpointDescription("Delete an existing GameType.")]
+    public static async Task<NoContent> DeleteGameType(ISender sender, DeleteGameTypeCommand command)
+    {
+        await sender.Send(command);
+
+        return TypedResults.NoContent();
     }
 }
