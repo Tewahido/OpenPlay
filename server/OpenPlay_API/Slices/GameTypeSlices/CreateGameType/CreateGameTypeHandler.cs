@@ -4,8 +4,9 @@ using OpenPlay_API.Infrastructure.Data;
 
 namespace OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 
-public record CreateGameStypeCommand (string Name) : IRequest;
-public class CreateGameTypeHandler : IRequestHandler<CreateGameStypeCommand>
+public record CreateGameTypeCommand(string Name) : IRequest<GameType>;
+
+public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, GameType>
 {
     private readonly OpenPlayDbContext _context;
 
@@ -14,7 +15,7 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameStypeCommand>
         _context = context;
     }
 
-    public async Task Handle(CreateGameStypeCommand request, CancellationToken cancellationToken)
+    public async Task<GameType> Handle(CreateGameTypeCommand request, CancellationToken cancellationToken)
     {
         var gameType = new GameType
         {
@@ -26,7 +27,7 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameStypeCommand>
             await AddGameTypeToDb(gameType, cancellationToken);
         }
 
-        return;
+        return gameType;
     }
 
     private bool GameTypeExists(GameType gameType)
