@@ -1,8 +1,6 @@
 ﻿using MediatR;
 using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Infrastructure.Data;
-using System.Threading;
-
 
 namespace OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 
@@ -25,7 +23,7 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameStypeCommand>
 
         if (!GameTypeExists(gameType))
         {
-            AddGameTypeToDb(gameType, cancellationToken);
+            await AddGameTypeToDb(gameType, cancellationToken);
         }
 
         return;
@@ -38,7 +36,7 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameStypeCommand>
         return exists.Any();
     }
 
-    private async void AddGameTypeToDb(GameType gameType, CancellationToken cancellationToken) 
+    private async Task AddGameTypeToDb(GameType gameType, CancellationToken cancellationToken) 
     {
         try
         {
