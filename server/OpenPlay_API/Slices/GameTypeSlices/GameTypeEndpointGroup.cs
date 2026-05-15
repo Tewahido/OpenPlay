@@ -6,8 +6,6 @@ using OpenPlay_API.Infrastructure.Extensions;
 using OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 using OpenPlay_API.Slices.GameTypeSlices.DeleteGameType;
 
-
-
 namespace OpenPlay_API.Slices.GameTypeSlices;
 
 public class GameTypes : IEndpointGroup
