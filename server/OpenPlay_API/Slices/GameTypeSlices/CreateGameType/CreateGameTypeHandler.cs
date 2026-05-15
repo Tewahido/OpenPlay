@@ -1,6 +1,8 @@
 ﻿using MediatR;
 using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Infrastructure.Data;
+using OpenPlay_API.Slices.GameTypeSlices.Utils;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 
@@ -17,6 +19,11 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, Game
 
     public async Task<GameType> Handle(CreateGameTypeCommand request, CancellationToken cancellationToken)
     {
+        if (request.Name is null)
+        {
+            throw new ArgumentNullException("No GameType found in request");
+        }
+
         var gameType = new GameType
         {
             Name = request.Name,
@@ -30,11 +37,11 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, Game
         return gameType;
     }
 
-    private bool GameTypeExists(GameType gameType)
+    private bool GameTypeExists( GameType gameType)
     {
-        var exists = _context.GameTypes.Where(gt => string.Equals(gt.Name, gameType.Name, StringComparison.OrdinalIgnoreCase));
+        var existingGameType = _context.GameTypes.FirstOrDefault(gt => string.Equals(gt.Name, gameType.Name, StringComparison.OrdinalIgnoreCase));
 
-        return exists.Any();
+        return existingGameType is not null;
     }
 
     private async Task AddGameTypeToDb(GameType gameType, CancellationToken cancellationToken) 
