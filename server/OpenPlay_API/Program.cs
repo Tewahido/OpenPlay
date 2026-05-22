@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using OpenPlay_API.Application.Config;
 using OpenPlay_API.Infrastructure.Data;
+using OpenPlay_API.Infrastructure.Extensions;
 using Environment = OpenPlay_API.Application.Constants.Environment;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,12 +19,30 @@ builder.Services.AddControllers();
 
 builder.Services.AddOpenApi();
 
+builder.Services.AddEndpointsApiExplorer();
+
+var appMetadata = builder.Configuration.GetSection(AppMetadataOptions.AppMetadataSectionName).Get<AppMetadataOptions>()!;
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc(appMetadata.Version, new()
+    {
+        Title = appMetadata.Title,
+        Version = appMetadata.Version
+    });
+});
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.MapEndpoints();
+
+app.UseSwagger();
+
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 

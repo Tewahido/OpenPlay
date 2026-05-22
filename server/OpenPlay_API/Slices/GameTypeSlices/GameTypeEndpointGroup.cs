@@ -1,17 +1,19 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using OpenPlay_API.Domain.Entities;
-using OpenPlay_API.Slices.Common;
 using OpenPlay_API.Infrastructure.Extensions;
 using OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 using OpenPlay_API.Slices.GameTypeSlices.DeleteGameType;
 using OpenPlay_API.Slices.GameTypeSlices.UpdateGameType;
 using OpenPlay_API.Slices.GameTypeSlices.GetGameTypes;
+using OpenPlay_API.Domain.Interfaces;
 
 namespace OpenPlay_API.Slices.GameTypeSlices;
 
-public class GameTypes : IEndpointGroup
+public class GameTypeEndpoints : IEndpointGroup
 {
+    public static string RoutePrefix => "gametypes";
+
     public void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.RequireAuthorization();

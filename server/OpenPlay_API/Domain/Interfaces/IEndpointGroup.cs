@@ -1,4 +1,4 @@
-﻿namespace OpenPlay_API.Slices.Common
+﻿namespace OpenPlay_API.Domain.Interfaces
 {
     public interface IEndpointGroup
     {
