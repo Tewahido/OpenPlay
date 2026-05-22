@@ -1,8 +1,6 @@
-﻿using Azure.Core;
-using MediatR;
+﻿using MediatR;
 using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Infrastructure.Data;
-using System.Threading;
 
 namespace OpenPlay_API.Slices.GameTypeSlices.UpdateGameType;
 

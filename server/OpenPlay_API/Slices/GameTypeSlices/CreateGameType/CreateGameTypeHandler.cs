@@ -1,8 +1,6 @@
 ﻿using MediatR;
 using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Infrastructure.Data;
-using OpenPlay_API.Slices.GameTypeSlices.Utils;
-using System.Diagnostics.CodeAnalysis;
 
 namespace OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 
