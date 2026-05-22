@@ -6,6 +6,7 @@ using OpenPlay_API.Infrastructure.Extensions;
 using OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 using OpenPlay_API.Slices.GameTypeSlices.DeleteGameType;
 using OpenPlay_API.Slices.GameTypeSlices.UpdateGameType;
+using OpenPlay_API.Slices.GameTypeSlices.GetGameTypes;
 
 namespace OpenPlay_API.Slices.GameTypeSlices;
 
@@ -18,6 +19,7 @@ public class GameTypes : IEndpointGroup
         groupBuilder.MapPostEndpoint(CreateGameType);
         groupBuilder.MapDeleteEndpoint(DeleteGameType);
         groupBuilder.MapPatchEndpoint(UpdateGameType);
+        groupBuilder.MapGetEndpoint(GetGameTypes);
     }
 
     [EndpointSummary("Create GameType")]
@@ -41,6 +43,15 @@ public class GameTypes : IEndpointGroup
     [EndpointSummary("Update GameType")]
     [EndpointDescription("Update the Name property of an existing GameType.")]
     public static async Task<Ok> UpdateGameType(ISender sender, UpdateGameTypeCommand command)
+    {
+        await sender.Send(command);
+
+        return TypedResults.Ok();
+    }
+
+    [EndpointSummary("Get GameTypes")]
+    [EndpointDescription("Get all existing GameTypes.")]
+    public static async Task<Ok> GetGameTypes(ISender sender, GetGameTypesQuery command)
     {
         await sender.Send(command);
 
