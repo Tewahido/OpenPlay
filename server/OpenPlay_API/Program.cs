@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using OpenPlay_API.Application.Config;
 using OpenPlay_API.Infrastructure.Data;
@@ -9,15 +8,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 if (!builder.Environment.IsEnvironment(Environment.Testing))
 {
+    builder.Configuration.AddUserSecrets<Program>(optional: true);
+
     builder.Services.AddDbContext<OpenPlayDbContext>(options =>
         options.UseSqlServer(builder.Configuration.GetConnectionString(ConnectionStringsOptions.OpenPlayDbCon)));
-
-    builder.Configuration.AddUserSecrets<Program>(optional: true);
 }
 
-builder.Services.AddControllers();
-
-builder.Services.AddOpenApi();
+builder.Services.AddAuthorization();
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -31,12 +28,8 @@ builder.Services.AddSwaggerGen(options =>
         Version = appMetadata.Version
     });
 });
-var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+var app = builder.Build();
 
 app.MapEndpoints();
 
@@ -47,7 +40,5 @@ app.UseSwaggerUI();
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
-
-app.MapControllers();
 
 app.Run();

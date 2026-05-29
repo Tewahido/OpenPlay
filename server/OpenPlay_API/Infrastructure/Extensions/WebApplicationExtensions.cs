@@ -17,8 +17,7 @@ public static class WebApplicationExtensions
         {
             var instance = (IEndpointGroup)Activator.CreateInstance(type)!;
 
-            var routePrefix = type.GetProperty(nameof(IEndpointGroup.RoutePrefix))!
-                .GetValue(null) as string;
+            var routePrefix = instance.RoutePrefix;
 
             var group = app.MapGroup($"/api/{routePrefix}");
 

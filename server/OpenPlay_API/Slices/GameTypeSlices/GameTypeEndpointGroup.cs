@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using OpenPlay_API.Domain.Entities;
-using OpenPlay_API.Infrastructure.Extensions;
 using OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 using OpenPlay_API.Slices.GameTypeSlices.DeleteGameType;
 using OpenPlay_API.Slices.GameTypeSlices.UpdateGameType;
@@ -12,51 +12,38 @@ namespace OpenPlay_API.Slices.GameTypeSlices;
 
 public class GameTypeEndpoints : IEndpointGroup
 {
-    public static string RoutePrefix => "gametypes";
-
+    public string RoutePrefix => "gametypes";
+    
     public void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.RequireAuthorization();
 
-        groupBuilder.MapPostEndpoint(CreateGameType);
-        groupBuilder.MapDeleteEndpoint(DeleteGameType);
-        groupBuilder.MapPatchEndpoint(UpdateGameType);
-        groupBuilder.MapGetEndpoint(GetGameTypes);
-    }
+        // POST /api/gametypes
+        groupBuilder.MapPost("/", async ([FromServices] ISender sender, [FromBody] CreateGameTypeCommand command, CancellationToken ct) =>
+        {
+            var result = await sender.Send(command, ct);
+            return TypedResults.Created($"/gametypes/{result.GameTypeId}", result);
+        });
 
-    [EndpointSummary("Create GameType")]
-    [EndpointDescription("Create a new GameType.")]
-    public static async Task<Created<GameType>> CreateGameType(ISender sender, CreateGameTypeCommand command)
-    {
-        var gameType = await sender.Send(command);
+        // DELETE /api/gametypes/{id}
+        groupBuilder.MapDelete("/{id}", async ([FromServices] ISender sender, int id, CancellationToken ct) =>
+        {
+            await sender.Send(new DeleteGameTypeCommand(id), ct);
+            return TypedResults.NoContent();
+        });
 
-        return TypedResults.Created($"/{nameof(GameType)}/{gameType.GameTypeId}", gameType);
-    }
+        // PUT /api/gametypes
+        groupBuilder.MapPut("/", async ([FromServices] ISender sender, [FromBody] UpdateGameTypeCommand command, CancellationToken ct) =>
+        {
+            await sender.Send(command, ct);
+            return TypedResults.NoContent();
+        });
 
-    [EndpointSummary("Delete GameType")]
-    [EndpointDescription("Delete an existing GameType.")]
-    public static async Task<NoContent> DeleteGameType(ISender sender, DeleteGameTypeCommand command)
-    {
-        await sender.Send(command);
-
-        return TypedResults.NoContent();
-    }
-
-    [EndpointSummary("Update GameType")]
-    [EndpointDescription("Update the Name property of an existing GameType.")]
-    public static async Task<Ok> UpdateGameType(ISender sender, UpdateGameTypeCommand command)
-    {
-        await sender.Send(command);
-
-        return TypedResults.Ok();
-    }
-
-    [EndpointSummary("Get GameTypes")]
-    [EndpointDescription("Get all existing GameTypes.")]
-    public static async Task<Ok> GetGameTypes(ISender sender, GetGameTypesQuery command)
-    {
-        await sender.Send(command);
-
-        return TypedResults.Ok();
+        // GET /api/gametypes
+        groupBuilder.MapGet("/", async ([FromServices] ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetGameTypesQuery(), ct);
+            return TypedResults.Ok(result);
+        });
     }
 }

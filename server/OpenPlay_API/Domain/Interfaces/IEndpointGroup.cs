@@ -2,7 +2,7 @@
 {
     public interface IEndpointGroup
     {
-        static virtual string? RoutePrefix => null;
+        string RoutePrefix { get; }
 
         void Map(RouteGroupBuilder groupBuilder);
     }
