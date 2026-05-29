@@ -3,7 +3,6 @@ using OpenPlay_API.Domain.Entities;
 
 namespace OpenPlay_API.Infrastructure.Data;
 
-// ✅ After
 public partial class OpenPlayDbContext(DbContextOptions<OpenPlayDbContext> options) : DbContext(options)
 {
     public virtual DbSet<Game> Games { get; set; }
