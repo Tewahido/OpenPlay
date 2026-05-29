@@ -9,9 +9,9 @@ public record UpdateGameTypeCommand(GameType GameType) : IRequest;
 public class UpdateGameTypeHandler : IRequestHandler<UpdateGameTypeCommand>
 {
     private readonly OpenPlayDbContext _context;
-    private ILogger _logger;
+    private ILogger<UpdateGameTypeHandler>_logger;
 
-    public UpdateGameTypeHandler(OpenPlayDbContext context, ILogger logger)
+    public UpdateGameTypeHandler(OpenPlayDbContext context, ILogger<UpdateGameTypeHandler> logger)
     {
         _context = context;
         _logger = logger;

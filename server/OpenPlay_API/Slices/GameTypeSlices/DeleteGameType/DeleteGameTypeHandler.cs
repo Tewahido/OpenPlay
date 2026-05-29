@@ -5,12 +5,12 @@ namespace OpenPlay_API.Slices.GameTypeSlices.DeleteGameType;
 
 public record DeleteGameTypeCommand (int Id) : IRequest;
 
-public class DeleteGameTypeeGameTypeHandler : IRequestHandler<DeleteGameTypeCommand>
+public class DeleteGameTypeHandler : IRequestHandler<DeleteGameTypeCommand>
 {
     private readonly OpenPlayDbContext _context;
-    private ILogger _logger;
+    private ILogger<DeleteGameTypeHandler> _logger;
 
-    public DeleteGameTypeeGameTypeHandler(OpenPlayDbContext context, ILogger logger)
+    public DeleteGameTypeHandler(OpenPlayDbContext context, ILogger<DeleteGameTypeHandler> logger)
     {
         _context = context;
         _logger = logger;
