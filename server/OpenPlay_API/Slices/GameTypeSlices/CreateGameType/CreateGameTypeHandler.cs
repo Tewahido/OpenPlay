@@ -9,9 +9,9 @@ public record CreateGameTypeCommand(string Name) : IRequest<GameType>;
 public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, GameType>
 {
     private readonly OpenPlayDbContext _context;
-    private ILogger _logger;
+    private ILogger<CreateGameTypeHandler> _logger;
 
-    public CreateGameTypeHandler(OpenPlayDbContext context, ILogger logger)
+    public CreateGameTypeHandler(OpenPlayDbContext context, ILogger<CreateGameTypeHandler> logger)
     {
         _context = context;
         _logger = logger;
