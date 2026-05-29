@@ -5,10 +5,6 @@ namespace OpenPlay_API.Infrastructure.Data;
 
 public partial class OpenPlayDbContext : DbContext
 {
-    public OpenPlayDbContext()
-    {
-    }
-
     public OpenPlayDbContext(DbContextOptions<OpenPlayDbContext> options)
         : base(options)
     {
