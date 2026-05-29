@@ -2,7 +2,7 @@
 
 public class AppMetadataOptions
 {
-    public static string AppMetadataSectionName = "AppSettings";
+    public static string AppMetadataSectionName = "AppMetadata";
 
     public string Title { get; set; } = "";
     public string Version { get; set; } = "";
