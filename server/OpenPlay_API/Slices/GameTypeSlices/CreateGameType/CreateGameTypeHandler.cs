@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Infrastructure.Data;
-using System.Runtime.CompilerServices;
 
 namespace OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 
@@ -30,12 +29,18 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, Game
             Name = request.Name,
         };
 
+
+
         if (!GameTypeExists(gameType))
         {
             await AddGameTypeToDb(gameType, cancellationToken);
         }
+        else
+        {
+            throw new ArgumentException($"GameType \"{gameType.Name}\" already exists");
+        }
 
-        return gameType;
+            return gameType;
     }
 
     private bool GameTypeExists( GameType gameType)
