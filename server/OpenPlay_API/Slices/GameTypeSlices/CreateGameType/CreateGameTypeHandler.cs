@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Infrastructure.Data;
+using System.Runtime.CompilerServices;
 
 namespace OpenPlay_API.Slices.GameTypeSlices.CreateGameType;
 
@@ -9,10 +10,12 @@ public record CreateGameTypeCommand(string Name) : IRequest<GameType>;
 public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, GameType>
 {
     private readonly OpenPlayDbContext _context;
+    private ILogger _logger;
 
-    public CreateGameTypeHandler(OpenPlayDbContext context)
+    public CreateGameTypeHandler(OpenPlayDbContext context, ILogger logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     public async Task<GameType> Handle(CreateGameTypeCommand request, CancellationToken cancellationToken)
@@ -52,7 +55,7 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, Game
         }
         catch (Exception ex) 
         {
-            Console.WriteLine("Error creating GameType: " + ex.Message);
+            _logger.LogError("Error creating GameType: " + ex.Message, ex);
         }
     }
 }

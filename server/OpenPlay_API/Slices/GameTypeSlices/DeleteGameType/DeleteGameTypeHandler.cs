@@ -8,10 +8,12 @@ public record DeleteGameTypeCommand (int Id) : IRequest;
 public class DeleteGameTypeeGameTypeHandler : IRequestHandler<DeleteGameTypeCommand>
 {
     private readonly OpenPlayDbContext _context;
+    private ILogger _logger;
 
-    public DeleteGameTypeeGameTypeHandler(OpenPlayDbContext context)
+    public DeleteGameTypeeGameTypeHandler(OpenPlayDbContext context, ILogger logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     public async Task<Unit> Handle(DeleteGameTypeCommand request, CancellationToken cancellationToken)
@@ -21,14 +23,19 @@ public class DeleteGameTypeeGameTypeHandler : IRequestHandler<DeleteGameTypeComm
             throw new ArgumentException("Invalid GameTypeId");
         }
 
-        var gameType = await _context.GameTypes.FindAsync([request.Id], cancellationToken);
-
-        if (gameType is not null) 
+        try
         {
+            var gameType = await _context.GameTypes.FindAsync([request.Id], cancellationToken);
+
             _context.GameTypes.Remove(gameType);
 
             await _context.SaveChangesAsync();
         }
+        catch (Exception ex)
+        {
+            _logger.LogError("Error deleting GameType: " +  ex.Message, ex);
+        }
+
 
         return Unit.Value;
     }
