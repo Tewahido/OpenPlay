@@ -1,47 +1,44 @@
 ﻿using MediatR;
 using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Infrastructure.Data;
+using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 
 namespace OpenPlay_API.Slices.GameTypeSlices.UpdateGameType;
 
-public record UpdateGameTypeCommand(GameType GameType) : IRequest;
+public record UpdateGameTypeCommand(int GameTypeId, string Name) : IRequest;
 
 public class UpdateGameTypeHandler : IRequestHandler<UpdateGameTypeCommand>
 {
     private readonly OpenPlayDbContext _context;
-    private ILogger<UpdateGameTypeHandler>_logger;
 
-    public UpdateGameTypeHandler(OpenPlayDbContext context, ILogger<UpdateGameTypeHandler> logger)
+    public UpdateGameTypeHandler(OpenPlayDbContext context)
     {
         _context = context;
-        _logger = logger;
-    } 
+    }
 
     public async Task<Unit> Handle(UpdateGameTypeCommand request, CancellationToken cancellationToken)
     {
-        if (request.GameType is not null)
+        if (string.IsNullOrWhiteSpace(request.Name))
         {
-            throw new ArgumentNullException("No GameType found in request");
+            throw new ValidationException("GameType Name is required");
         }
 
-        try
+        if (request.GameTypeId < 1)
         {
-            var existingGameType = await _context.GameTypes.FindAsync([request.GameType!.GameTypeId], cancellationToken);
+            throw new ValidationException("Invalid GameTypeId");
+        }
 
-            await UpdateGameType(existingGameType!, request.GameType, cancellationToken);
-        }
-        catch (Exception ex)
+        var existingGameType = await _context.GameTypes.FindAsync(request.GameTypeId, cancellationToken);
+
+        if (existingGameType is null)
         {
-            _logger.LogError("Error updating GameType: " +  ex.Message, ex);
+            throw new NotFoundException($"GameType {request.GameTypeId} not found");
         }
+
+        existingGameType.Name = request.Name.Trim();
+
+        await _context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
-    }
-
-    private async Task UpdateGameType(GameType existingGameType, GameType gameType, CancellationToken cancellationToken) 
-    {
-        existingGameType.Name = gameType.Name;
-
-        await _context.SaveChangesAsync();
     }
 }

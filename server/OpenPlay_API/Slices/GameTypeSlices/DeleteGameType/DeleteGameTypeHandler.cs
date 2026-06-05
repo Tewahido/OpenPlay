@@ -1,41 +1,38 @@
 ﻿using MediatR;
+using Microsoft.EntityFrameworkCore;
 using OpenPlay_API.Infrastructure.Data;
+using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 
 namespace OpenPlay_API.Slices.GameTypeSlices.DeleteGameType;
 
-public record DeleteGameTypeCommand (int Id) : IRequest;
+public record DeleteGameTypeCommand(int GameTypeId) : IRequest;
 
 public class DeleteGameTypeHandler : IRequestHandler<DeleteGameTypeCommand>
 {
     private readonly OpenPlayDbContext _context;
-    private ILogger<DeleteGameTypeHandler> _logger;
 
-    public DeleteGameTypeHandler(OpenPlayDbContext context, ILogger<DeleteGameTypeHandler> logger)
+    public DeleteGameTypeHandler(OpenPlayDbContext context)
     {
         _context = context;
-        _logger = logger;
     }
 
     public async Task<Unit> Handle(DeleteGameTypeCommand request, CancellationToken cancellationToken)
     {
-        if (request.Id <= 0)
+        if (request.GameTypeId <= 0)
         {
-            throw new ArgumentException("Invalid GameTypeId");
+            throw new ValidationException($"Invalid GameTypeId: {request.GameTypeId}");
         }
 
-        try
-        {
-            var gameType = await _context.GameTypes.FindAsync([request.Id], cancellationToken);
+        var existingGameType = await _context.GameTypes
+            .FirstOrDefaultAsync(gt => gt.GameTypeId == request.GameTypeId, cancellationToken);
 
-            _context.GameTypes.Remove(gameType);
-
-            await _context.SaveChangesAsync();
-        }
-        catch (Exception ex)
+        if (existingGameType is null)
         {
-            _logger.LogError("Error deleting GameType: " +  ex.Message, ex);
+            throw new NotFoundException($"GameType {request.GameTypeId} not found");
         }
 
+        _context.GameTypes.Remove(existingGameType);
+        await _context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
     }
