@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OpenPlay_API.Application.Config;
 using OpenPlay_API.Infrastructure.Data;
+using OpenPlay_API.Infrastructure.Exceptions;
 using OpenPlay_API.Infrastructure.Extensions;
 using Environment = OpenPlay_API.Application.Constants.Environment;
 
@@ -13,6 +14,8 @@ if (!builder.Environment.IsEnvironment(Environment.Testing))
     builder.Services.AddDbContext<OpenPlayDbContext>(options =>
         options.UseSqlServer(builder.Configuration.GetConnectionString(ConnectionStringsOptions.OpenPlayDbCon)));
 }
+
+builder.Services.AddProblemDetails();
 
 builder.Services.AddAuthorization();
 
@@ -30,6 +33,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.MapEndpoints();
 
