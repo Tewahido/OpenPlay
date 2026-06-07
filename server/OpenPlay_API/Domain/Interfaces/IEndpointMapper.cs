@@ -1,6 +1,6 @@
 ﻿namespace OpenPlay_API.Domain.Interfaces
 {
-    public interface IEndpointGroup
+    public interface IEndpointMapper
     {
         string RoutePrefix { get; }
 

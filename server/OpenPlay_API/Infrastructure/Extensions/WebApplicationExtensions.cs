@@ -10,12 +10,12 @@ public static class WebApplicationExtensions
         var assembly = Assembly.GetExecutingAssembly();
 
         var endpointGroups = assembly.GetTypes()
-            .Where(type => typeof(IEndpointGroup)
+            .Where(type => typeof(IEndpointMapper)
             .IsAssignableFrom(type) && !type.IsAbstract && !type.IsInterface);
 
         foreach (var type in endpointGroups)
         {
-            var instance = (IEndpointGroup)Activator.CreateInstance(type)!;
+            var instance = (IEndpointMapper)Activator.CreateInstance(type)!;
 
             var routePrefix = instance.RoutePrefix;
 

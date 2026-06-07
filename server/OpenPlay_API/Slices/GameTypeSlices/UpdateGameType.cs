@@ -1,9 +1,13 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using OpenPlay_API.Domain.Interfaces;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
+using OpenPlay_API.Slices.Common;
 
-namespace OpenPlay_API.Slices.GameTypeSlices.UpdateGameType;
+namespace OpenPlay_API.Slices.GameTypeSlices;
 
+public record UpdateGameTypeRequest(string Name);
 public record UpdateGameTypeCommand(int GameTypeId, string Name) : IRequest;
 
 public class UpdateGameTypeHandler : IRequestHandler<UpdateGameTypeCommand>
@@ -39,5 +43,24 @@ public class UpdateGameTypeHandler : IRequestHandler<UpdateGameTypeCommand>
         await _context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
+    }
+}
+
+public class UpdateGameTypeEndpointMapper : IEndpointMapper
+{
+    public string RoutePrefix => Constants.GameTypeRoutePrefix;
+
+    public void Map(RouteGroupBuilder groupBuilder)
+    {
+        groupBuilder.RequireAuthorization();
+
+        // PUT /api/gametypes/{id}
+        groupBuilder.MapPut("/{id}", async ([FromServices] ISender sender,int id,  [FromBody] UpdateGameTypeRequest request, CancellationToken ct) =>
+        {
+            var command = new UpdateGameTypeCommand(id, request.Name);
+
+            await sender.Send(command, ct);
+            return TypedResults.NoContent();
+        });
     }
 }

@@ -1,9 +1,12 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OpenPlay_API.Domain.Interfaces;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
+using OpenPlay_API.Slices.Common;
 
-namespace OpenPlay_API.Slices.GameTypeSlices.DeleteGameType;
+namespace OpenPlay_API.Slices.GameTypeSlices;
 
 public record DeleteGameTypeCommand(int GameTypeId) : IRequest;
 
@@ -35,5 +38,22 @@ public class DeleteGameTypeHandler : IRequestHandler<DeleteGameTypeCommand>
         await _context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
+    }
+}
+
+public class DeletegameTypeEndpointMapper : IEndpointMapper
+{
+    public string RoutePrefix => Constants.GameTypeRoutePrefix;
+
+    public void Map(RouteGroupBuilder groupBuilder)
+    {
+        groupBuilder.RequireAuthorization();
+
+        // DELETE /api/gametypes/{id}
+        groupBuilder.MapDelete("/{id}", async ([FromServices] ISender sender, int id, CancellationToken ct) =>
+        {
+            await sender.Send(new DeleteGameTypeCommand(id), ct);
+            return TypedResults.NoContent();
+        });
     }
 }
