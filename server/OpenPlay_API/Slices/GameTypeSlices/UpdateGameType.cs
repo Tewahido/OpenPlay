@@ -4,11 +4,21 @@ using OpenPlay_API.Domain.Interfaces;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 using OpenPlay_API.Slices.Common;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace OpenPlay_API.Slices.GameTypeSlices;
 
-public record UpdateGameTypeRequest(string Name);
-public record UpdateGameTypeCommand(int GameTypeId, string Name) : IRequest;
+public record UpdateGameTypeRequest(
+    [property: SwaggerSchema(Description = "Updated name of existing GameType", Nullable = false)]
+    string Name
+);
+public record UpdateGameTypeCommand(
+    [property: SwaggerSchema(Description = "Updated name of existing GameType", Nullable = false)]
+    int Id,
+
+    [property: SwaggerSchema(Description = "GameTypeId of GameType to be updated", Nullable = false)]
+    string Name
+) : IRequest;
 
 public class UpdateGameTypeHandler : IRequestHandler<UpdateGameTypeCommand>
 {
@@ -26,16 +36,16 @@ public class UpdateGameTypeHandler : IRequestHandler<UpdateGameTypeCommand>
             throw new ValidationException("GameType Name is required");
         }
 
-        if (request.GameTypeId < 1)
+        if (request.Id < 1)
         {
             throw new ValidationException("Invalid GameTypeId");
         }
 
-        var existingGameType = await _context.GameTypes.FindAsync(request.GameTypeId, cancellationToken);
+        var existingGameType = await _context.GameTypes.FindAsync(request.Id, cancellationToken);
 
         if (existingGameType is null)
         {
-            throw new NotFoundException($"GameType {request.GameTypeId} not found");
+            throw new NotFoundException($"GameType {request.Id} not found");
         }
 
         existingGameType.Name = request.Name.Trim();
@@ -61,6 +71,13 @@ public class UpdateGameTypeEndpointMapper : IEndpointMapper
 
             await sender.Send(command, ct);
             return TypedResults.NoContent();
-        });
+        })
+        .WithName("UpdateGameType")
+        .WithSummary("Update an existing game type")
+        .WithDescription("Updates the name of an existing game type by ID")
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status404NotFound)
+        .WithTags("GameTypes");
     }
 }

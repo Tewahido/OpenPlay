@@ -6,10 +6,14 @@ using OpenPlay_API.Domain.Interfaces;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 using OpenPlay_API.Slices.Common;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace OpenPlay_API.Slices.GameTypeSlices;
 
-public record CreateGameTypeCommand(string Name) : IRequest<GameType>;
+public record CreateGameTypeCommand(
+    [property: SwaggerSchema(Description = "Name of the new GameType to be created", Nullable = false)]
+    string Name
+) : IRequest<GameType>;
 
 public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, GameType>
 {
@@ -62,7 +66,14 @@ public class CreateGameTypeEndpointMapper : IEndpointMapper
         {
             var result = await sender.Send(command, ct);
             return TypedResults.Created($"/gametypes/{result.GameTypeId}", result);
-        });
+        })
+        .WithName("CreateGameType")
+        .WithSummary("Create a new game type")
+        .WithDescription("Create a new GameType by providing a Name")
+        .Produces(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status409Conflict)
+        .WithTags("GameTypes");
     }
 }
 

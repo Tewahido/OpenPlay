@@ -36,6 +36,8 @@ builder.Services.AddSwaggerGen(options =>
         Title = appMetadata.Title,
         Version = appMetadata.Version
     });
+
+    options.EnableAnnotations();
 });
 
 var app = builder.Build();

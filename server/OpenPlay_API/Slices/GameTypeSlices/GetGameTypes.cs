@@ -37,6 +37,11 @@ public class GetGameTypesEndpointMapper : IEndpointMapper
         {
             var result = await sender.Send(new GetGameTypesQuery(), ct);
             return TypedResults.Ok(result);
-        });
+        })
+        .WithName("GetGameTypes")
+        .WithSummary("Get all existing GameTypes")
+        .WithDescription("Gets all the existing GameTypes")
+        .Produces(StatusCodes.Status200OK)
+        .WithTags("GameTypes"); ;
     }
 }
