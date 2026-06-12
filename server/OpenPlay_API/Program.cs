@@ -5,17 +5,13 @@ using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions;
 using OpenPlay_API.Infrastructure.Extensions;
 using OpenPlay_API.Infrastructure.Logging;
-using Environment = OpenPlay_API.Application.Constants.Environment;
 
 var builder = WebApplication.CreateBuilder(args);
 
-if (!builder.Environment.IsEnvironment(Environment.Testing))
-{
-    builder.Configuration.AddUserSecrets<Program>(optional: true);
+builder.Configuration.AddUserSecrets<Program>(optional: true);
 
-    builder.Services.AddDbContext<OpenPlayDbContext>(options =>
-        options.UseSqlServer(builder.Configuration.GetConnectionString(ConnectionStringsOptions.OpenPlayDbCon)));
-}
+builder.Services.AddDbContext<OpenPlayDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString(ConnectionStringsOptions.OpenPlayDbCon)));
 
 builder.Services.AddProblemDetails();
 
