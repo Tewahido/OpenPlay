@@ -15,15 +15,8 @@ public record CreateGameTypeCommand(
     string Name
 ) : IRequest<GameType>;
 
-public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, GameType>
+public class CreateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<CreateGameTypeCommand, GameType>
 {
-    private readonly OpenPlayDbContext _context;
-
-    public CreateGameTypeHandler(OpenPlayDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<GameType> Handle(CreateGameTypeCommand request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Name))
@@ -33,7 +26,7 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, Game
 
         var normalizedName = request.Name.Trim();
 
-        var gameTypeExists = await _context.GameTypes
+        var gameTypeExists = await context.GameTypes
             .AnyAsync(gt => gt.Name.ToLower() == normalizedName.ToLower(), cancellationToken);
 
         if (gameTypeExists)
@@ -46,8 +39,8 @@ public class CreateGameTypeHandler : IRequestHandler<CreateGameTypeCommand, Game
             Name = normalizedName
         };
 
-        _context.GameTypes.Add(gameType);
-        await _context.SaveChangesAsync(cancellationToken);
+        context.GameTypes.Add(gameType);
+        await context.SaveChangesAsync(cancellationToken);
 
         return gameType;
     }

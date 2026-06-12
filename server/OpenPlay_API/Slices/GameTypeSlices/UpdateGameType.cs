@@ -20,15 +20,8 @@ public record UpdateGameTypeCommand(
     string Name
 ) : IRequest;
 
-public class UpdateGameTypeHandler : IRequestHandler<UpdateGameTypeCommand>
+public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<UpdateGameTypeCommand>
 {
-    private readonly OpenPlayDbContext _context;
-
-    public UpdateGameTypeHandler(OpenPlayDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<Unit> Handle(UpdateGameTypeCommand request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Name))
@@ -41,7 +34,7 @@ public class UpdateGameTypeHandler : IRequestHandler<UpdateGameTypeCommand>
             throw new ValidationException("Invalid GameTypeId");
         }
 
-        var existingGameType = await _context.GameTypes.FindAsync(request.Id, cancellationToken);
+        var existingGameType = await context.GameTypes.FindAsync(request.Id, cancellationToken);
 
         if (existingGameType is null)
         {
@@ -50,7 +43,7 @@ public class UpdateGameTypeHandler : IRequestHandler<UpdateGameTypeCommand>
 
         existingGameType.Name = request.Name.Trim();
 
-        await _context.SaveChangesAsync(cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
     }

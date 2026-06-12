@@ -14,15 +14,8 @@ public record DeleteGameTypeCommand(
     int Id
 ) : IRequest;
 
-public class DeleteGameTypeHandler : IRequestHandler<DeleteGameTypeCommand>
+public class DeleteGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<DeleteGameTypeCommand>
 {
-    private readonly OpenPlayDbContext _context;
-
-    public DeleteGameTypeHandler(OpenPlayDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<Unit> Handle(DeleteGameTypeCommand request, CancellationToken cancellationToken)
     {
         if (request.Id <= 0)
@@ -30,7 +23,7 @@ public class DeleteGameTypeHandler : IRequestHandler<DeleteGameTypeCommand>
             throw new ValidationException($"Invalid GameTypeId: {request.Id}");
         }
 
-        var existingGameType = await _context.GameTypes
+        var existingGameType = await context.GameTypes
             .FirstOrDefaultAsync(gt => gt.GameTypeId == request.Id, cancellationToken);
 
         if (existingGameType is null)
@@ -38,8 +31,8 @@ public class DeleteGameTypeHandler : IRequestHandler<DeleteGameTypeCommand>
             throw new NotFoundException($"GameType {request.Id} not found");
         }
 
-        _context.GameTypes.Remove(existingGameType);
-        await _context.SaveChangesAsync(cancellationToken);
+        context.GameTypes.Remove(existingGameType);
+        await context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
     }
