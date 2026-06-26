@@ -45,7 +45,8 @@ public class CreateMatchFieldHandler(OpenPlayDbContext context)
         var normalizedName = request.Name.Trim();
         var normalizedAddress = request.Address.Trim();
 
-        var gameTypeExists = await context.GameTypes.AnyAsync(gt => gt.GameTypeId == request.GameTypeId, cancellationToken);
+        var gameTypeExists = await context.GameTypes
+            .AnyAsync(gt => gt.GameTypeId == request.GameTypeId, cancellationToken);
 
         if (!gameTypeExists)
         {
