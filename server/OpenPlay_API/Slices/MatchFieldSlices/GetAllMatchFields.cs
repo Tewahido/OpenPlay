@@ -10,7 +10,7 @@ namespace OpenPlay_API.Slices.MatchFieldSlices;
 
 public record GetAllMatchFieldsQuery : IRequest<List<MatchField>>;
 
-public class GetMatchFieldsHandler(OpenPlayDbContext context)
+public class GetAllMatchFieldsHandler(OpenPlayDbContext context)
     : IRequestHandler<GetAllMatchFieldsQuery, List<MatchField>>
 {
     public async Task<List<MatchField>> Handle(GetAllMatchFieldsQuery request, CancellationToken cancellationToken)
