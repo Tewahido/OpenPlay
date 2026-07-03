@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Domain.Interfaces;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 using OpenPlay_API.Slices.Common;
 using Swashbuckle.AspNetCore.Annotations;
+using System.Threading;
 
 namespace OpenPlay_API.Slices.GameTypeSlices;
 
@@ -24,6 +26,19 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
 {
     public async Task<Unit> Handle(UpdateGameTypeCommand request, CancellationToken cancellationToken)
     {
+        ValidateRequest(request);
+
+        var existingGameType = await CheckIfGameTypeExists(request, cancellationToken);
+
+        existingGameType.Name = request.Name.Trim();
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        return Unit.Value;
+    }
+
+    private void ValidateRequest(UpdateGameTypeCommand request)
+    {
         if (string.IsNullOrWhiteSpace(request.Name))
         {
             throw new ValidationException("GameType Name is required");
@@ -33,7 +48,10 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
         {
             throw new ValidationException("Invalid GameTypeId");
         }
+    }
 
+    private async Task<GameType> CheckIfGameTypeExists(UpdateGameTypeCommand request, CancellationToken cancellationToken)
+    {
         var existingGameType = await context.GameTypes.FindAsync(request.Id, cancellationToken);
 
         if (existingGameType is null)
@@ -41,11 +59,7 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
             throw new NotFoundException($"GameType {request.Id} not found");
         }
 
-        existingGameType.Name = request.Name.Trim();
-
-        await context.SaveChangesAsync(cancellationToken);
-
-        return Unit.Value;
+        return existingGameType;
     }
 }
 

@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Domain.Interfaces;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
@@ -18,11 +19,26 @@ public class DeleteGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
 {
     public async Task<Unit> Handle(DeleteGameTypeCommand request, CancellationToken cancellationToken)
     {
+        ValidateRequest(request);
+
+        var existingGameType = await CheckIfGameTypeExists(request, cancellationToken);
+
+        context.GameTypes.Remove(existingGameType);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return Unit.Value;
+    }
+
+    private void ValidateRequest(DeleteGameTypeCommand request)
+    {
         if (request.Id <= 0)
         {
             throw new ValidationException($"Invalid GameTypeId: {request.Id}");
         }
+    }
 
+    private async Task<GameType> CheckIfGameTypeExists(DeleteGameTypeCommand request, CancellationToken cancellationToken)
+    {
         var existingGameType = await context.GameTypes
             .FirstOrDefaultAsync(gt => gt.GameTypeId == request.Id, cancellationToken);
 
@@ -31,10 +47,7 @@ public class DeleteGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
             throw new NotFoundException($"GameType {request.Id} not found");
         }
 
-        context.GameTypes.Remove(existingGameType);
-        await context.SaveChangesAsync(cancellationToken);
-
-        return Unit.Value;
+        return existingGameType;
     }
 }
 

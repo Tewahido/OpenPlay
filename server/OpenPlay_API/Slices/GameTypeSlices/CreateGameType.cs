@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using Azure.Core;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenPlay_API.Domain.Entities;
@@ -19,20 +20,11 @@ public class CreateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
 {
     public async Task<GameType> Handle(CreateGameTypeCommand request, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Name))
-        {
-            throw new ValidationException("GameType name is required");
-        }
+        ValidateRequest(request);
 
         var normalizedName = request.Name.Trim();
 
-        var gameTypeExists = await context.GameTypes
-            .AnyAsync(gt => gt.Name.ToLower() == normalizedName.ToLower(), cancellationToken);
-
-        if (gameTypeExists)
-        {
-            throw new ConflictException($"GameType '{normalizedName}' already exists");
-        }
+        await CheckIfGameTypeExistsByName(normalizedName, cancellationToken);
 
         var gameType = new GameType
         {
@@ -43,6 +35,24 @@ public class CreateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
         await context.SaveChangesAsync(cancellationToken);
 
         return gameType;
+    }
+
+    private void ValidateRequest(CreateGameTypeCommand request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name))
+        {
+            throw new ValidationException("GameType name is required");
+        }
+    }
+
+    private async Task CheckIfGameTypeExistsByName(string gameTypeName, CancellationToken cancellationToken)
+    {
+        var gameTypeExists = await context.GameTypes.AnyAsync(gt => gt.Name.ToLower() == gameTypeName.ToLower(), cancellationToken);
+
+        if (gameTypeExists)
+        {
+            throw new ConflictException($"GameType '{gameTypeName}' already exists");
+        }
     }
 }
 
