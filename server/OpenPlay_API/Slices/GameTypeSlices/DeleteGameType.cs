@@ -21,7 +21,7 @@ public class DeleteGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
     {
         ValidateRequest(request);
 
-        var existingGameType = await CheckIfGameTypeExists(request, cancellationToken);
+        var existingGameType = await GetGameTypeIfExists(request, cancellationToken);
 
         context.GameTypes.Remove(existingGameType);
         await context.SaveChangesAsync(cancellationToken);
@@ -37,7 +37,7 @@ public class DeleteGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
         }
     }
 
-    private async Task<GameType> CheckIfGameTypeExists(DeleteGameTypeCommand request, CancellationToken cancellationToken)
+    private async Task<GameType> GetGameTypeIfExists(DeleteGameTypeCommand request, CancellationToken cancellationToken)
     {
         var existingGameType = await context.GameTypes
             .FirstOrDefaultAsync(gt => gt.GameTypeId == request.Id, cancellationToken);

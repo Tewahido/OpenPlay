@@ -28,7 +28,7 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
     {
         ValidateRequest(request);
 
-        var existingGameType = await CheckIfGameTypeExists(request, cancellationToken);
+        var existingGameType = await GetGameTypeIfExists(request, cancellationToken);
 
         existingGameType.Name = request.Name.Trim();
 
@@ -50,7 +50,7 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
         }
     }
 
-    private async Task<GameType> CheckIfGameTypeExists(UpdateGameTypeCommand request, CancellationToken cancellationToken)
+    private async Task<GameType> GetGameTypeIfExists(UpdateGameTypeCommand request, CancellationToken cancellationToken)
     {
         var existingGameType = await context.GameTypes.FindAsync(request.Id, cancellationToken);
 
