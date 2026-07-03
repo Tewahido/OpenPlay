@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using Azure.Core;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenPlay_API.Domain.Entities;
@@ -13,20 +14,32 @@ public record GetMatchFieldQuery(Guid Id) : IRequest<MatchField>;
 
 public class GetMatchFieldHandler(OpenPlayDbContext context): IRequestHandler<GetMatchFieldQuery, MatchField>
 {
-    public async Task<MatchField> Handle(GetMatchFieldQuery request, CancellationToken cancellationToken)
+    public async Task<MatchField> Handle(GetMatchFieldQuery query, CancellationToken cancellationToken)
     {
-        if (request.Id == Guid.Empty)
+        ValidateQuery(query);
+
+        var matchField = await GetMatcFieldIfExists(query, cancellationToken);
+
+        return matchField;
+    }
+
+    private void ValidateQuery(GetMatchFieldQuery query) 
+    {
+        if (query.Id == Guid.Empty)
         {
             throw new ValidationException("Invalid MatchFieldId");
         }
+    }
 
+    private async Task<MatchField> GetMatcFieldIfExists(GetMatchFieldQuery query, CancellationToken cancellationToken)
+    {
         var matchField = await context.MatchFields
             .Include(mf => mf.GameType)
-            .FirstOrDefaultAsync(mf => mf.MatchFieldId == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(mf => mf.MatchFieldId == query.Id, cancellationToken);
 
         if (matchField is null)
         {
-            throw new NotFoundException($"MatchField {request.Id} not found");
+            throw new NotFoundException($"MatchField {query.Id} not found");
         }
 
         return matchField;

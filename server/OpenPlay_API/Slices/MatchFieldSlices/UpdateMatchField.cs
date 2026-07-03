@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Domain.Interfaces;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
@@ -42,6 +43,26 @@ public class UpdateMatchFieldHandler(OpenPlayDbContext context)
 {
     public async Task<Unit> Handle(UpdateMatchFieldCommand request, CancellationToken cancellationToken)
     {
+        ValidateRequest(request, cancellationToken);
+
+        var existingMatchField = await GetMatchFieldIfExists(request, cancellationToken);
+
+        // Ensure GameType exists
+        await ValidateGameTypeExists(request, cancellationToken);
+
+        existingMatchField.Name = request.Name.Trim();
+        existingMatchField.Longitude = request.Longitude;
+        existingMatchField.Latitude = request.Latitude;
+        existingMatchField.Address = request.Address.Trim();
+        existingMatchField.GameTypeId = request.GameTypeId;
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        return Unit.Value;
+    }
+
+    private void ValidateRequest(UpdateMatchFieldCommand request, CancellationToken cancellationToken)
+    {
         if (request.Id == Guid.Empty)
         {
             throw new ValidationException("Invalid MatchFieldId");
@@ -56,7 +77,10 @@ public class UpdateMatchFieldHandler(OpenPlayDbContext context)
         {
             throw new ValidationException("Address is required");
         }
+    }
 
+    private async Task<MatchField> GetMatchFieldIfExists(UpdateMatchFieldCommand request, CancellationToken cancellationToken)
+    {
         var existingMatchField = await context.MatchFields
             .FirstOrDefaultAsync(mf => mf.MatchFieldId == request.Id, cancellationToken);
 
@@ -65,7 +89,11 @@ public class UpdateMatchFieldHandler(OpenPlayDbContext context)
             throw new NotFoundException($"MatchField {request.Id} not found");
         }
 
-        // Ensure GameType exists
+        return existingMatchField;
+    }
+
+    private async Task ValidateGameTypeExists(UpdateMatchFieldCommand request, CancellationToken cancellationToken)
+    {
         var gameTypeExists = await context.GameTypes
             .AnyAsync(gt => gt.GameTypeId == request.GameTypeId, cancellationToken);
 
@@ -73,16 +101,6 @@ public class UpdateMatchFieldHandler(OpenPlayDbContext context)
         {
             throw new NotFoundException($"GameType {request.GameTypeId} not found");
         }
-
-        existingMatchField.Name = request.Name.Trim();
-        existingMatchField.Longitude = request.Longitude;
-        existingMatchField.Latitude = request.Latitude;
-        existingMatchField.Address = request.Address.Trim();
-        existingMatchField.GameTypeId = request.GameTypeId;
-
-        await context.SaveChangesAsync(cancellationToken);
-
-        return Unit.Value;
     }
 }
 

@@ -32,36 +32,14 @@ public class CreateMatchFieldHandler(OpenPlayDbContext context)
 {
     public async Task<MatchField> Handle(CreateMatchFieldCommand request, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Name))
-        {
-            throw new ValidationException("MatchField name is required");
-        }
+        ValidateRequest(request);
 
-        if (string.IsNullOrWhiteSpace(request.Address))
-        {
-            throw new ValidationException("Address is required");
-        }
+        await ValidateGameTypeExists(request, cancellationToken);
 
         var normalizedName = request.Name.Trim();
         var normalizedAddress = request.Address.Trim();
 
-        var gameTypeExists = await context.GameTypes
-            .AnyAsync(gt => gt.GameTypeId == request.GameTypeId, cancellationToken);
-
-        if (!gameTypeExists)
-        {
-            throw new NotFoundException($"GameType with ID {request.GameTypeId} not found");
-        }
-
-        var exists = await context.MatchFields.AnyAsync(mf => 
-            mf.Name.ToLower() == normalizedName.ToLower() &&
-            mf.Address.ToLower() == normalizedAddress.ToLower(),
-            cancellationToken);
-
-        if (exists)
-        {
-            throw new ConflictException($"MatchField '{normalizedName}' at '{normalizedAddress}' already exists");
-        }
+        await CheckForConflictingMatchField(normalizedName, normalizedAddress, cancellationToken);
 
         var matchField = new MatchField
         {
@@ -77,6 +55,43 @@ public class CreateMatchFieldHandler(OpenPlayDbContext context)
         await context.SaveChangesAsync(cancellationToken);
 
         return matchField;
+    }
+
+    private async Task CheckForConflictingMatchField(string normalizedName, string normalizedAddress, CancellationToken cancellationToken)
+    {
+        var exists = await context.MatchFields.AnyAsync(mf =>
+            mf.Name.ToLower() == normalizedName.ToLower() &&
+            mf.Address.ToLower() == normalizedAddress.ToLower(),
+            cancellationToken);
+
+        if (exists)
+        {
+            throw new ConflictException($"MatchField '{normalizedName}' at '{normalizedAddress}' already exists");
+        }
+    }
+
+    private void ValidateRequest(CreateMatchFieldCommand request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name))
+        {
+            throw new ValidationException("MatchField name is required");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Address))
+        {
+            throw new ValidationException("Address is required");
+        }
+    }
+
+    private async Task ValidateGameTypeExists(CreateMatchFieldCommand request, CancellationToken cancellationToken)
+    {
+        var gameTypeExists = await context.GameTypes
+            .AnyAsync(gt => gt.GameTypeId == request.GameTypeId, cancellationToken);
+
+        if (!gameTypeExists)
+        {
+            throw new NotFoundException($"GameType with ID {request.GameTypeId} not found");
+        }
     }
 }
 

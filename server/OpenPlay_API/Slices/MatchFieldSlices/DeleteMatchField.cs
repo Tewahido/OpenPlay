@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Domain.Interfaces;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
@@ -19,11 +20,26 @@ public class DeleteMatchFieldHandler(OpenPlayDbContext context)
 {
     public async Task<Unit> Handle(DeleteMatchFieldCommand request, CancellationToken cancellationToken)
     {
+        ValidateRequest(request);
+
+        var existingMatchField = await GetMatchFieldIfExists(request, cancellationToken);
+
+        context.MatchFields.Remove(existingMatchField);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return Unit.Value;
+    }
+
+    private void ValidateRequest(DeleteMatchFieldCommand request)
+    {
         if (request.Id == Guid.Empty)
         {
             throw new ValidationException($"Invalid MatchFieldId: {request.Id}");
         }
+    }
 
+    private async Task<MatchField> GetMatchFieldIfExists(DeleteMatchFieldCommand request, CancellationToken cancellationToken)
+    {
         var existingMatchField = await context.MatchFields
             .FirstOrDefaultAsync(mf => mf.MatchFieldId == request.Id, cancellationToken);
 
@@ -32,10 +48,7 @@ public class DeleteMatchFieldHandler(OpenPlayDbContext context)
             throw new NotFoundException($"MatchField {request.Id} not found");
         }
 
-        context.MatchFields.Remove(existingMatchField);
-        await context.SaveChangesAsync(cancellationToken);
-
-        return Unit.Value;
+        return existingMatchField;
     }
 }
 
