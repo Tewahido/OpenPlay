@@ -3,7 +3,7 @@ using System.Reflection;
 
 namespace OpenPlay_API.Infrastructure.Extensions;
 
-public static class WebApplicationExtensions
+public static class MapEndpointsExtension
 {
     public static WebApplication MapEndpoints(this WebApplication app)
     {
