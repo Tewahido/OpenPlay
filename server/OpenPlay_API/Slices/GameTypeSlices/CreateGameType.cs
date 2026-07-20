@@ -1,4 +1,4 @@
-﻿using Azure.Core;
+﻿using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -20,8 +20,6 @@ public class CreateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
 {
     public async Task<GameType> Handle(CreateGameTypeCommand request, CancellationToken cancellationToken)
     {
-        ValidateRequest(request);
-
         var normalizedName = request.Name.Trim();
 
         await CheckIfGameTypeExistsByName(normalizedName, cancellationToken);
@@ -37,14 +35,6 @@ public class CreateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
         return gameType;
     }
 
-    private void ValidateRequest(CreateGameTypeCommand request)
-    {
-        if (string.IsNullOrWhiteSpace(request.Name))
-        {
-            throw new ValidationException("GameType name is required");
-        }
-    }
-
     private async Task CheckIfGameTypeExistsByName(string gameTypeName, CancellationToken cancellationToken)
     {
         var gameTypeExists = await context.GameTypes.AnyAsync(gt => gt.Name.ToLower() == gameTypeName.ToLower(), cancellationToken);
@@ -53,6 +43,16 @@ public class CreateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
         {
             throw new ConflictException($"GameType '{gameTypeName}' already exists");
         }
+    }
+}
+
+public class CreateGameTypeValidator : AbstractValidator<CreateGameTypeCommand>
+{
+    public CreateGameTypeValidator()
+    {
+        RuleFor(gameType => gameType.Name)
+            .NotEmpty()
+            .MaximumLength(50);
     }
 }
 

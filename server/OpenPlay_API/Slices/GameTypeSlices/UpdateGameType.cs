@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Domain.Interfaces;
@@ -26,8 +27,6 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
 {
     public async Task<Unit> Handle(UpdateGameTypeCommand request, CancellationToken cancellationToken)
     {
-        ValidateRequest(request);
-
         var existingGameType = await GetGameTypeIfExists(request, cancellationToken);
 
         existingGameType.Name = request.Name.Trim();
@@ -35,19 +34,6 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
         await context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
-    }
-
-    private void ValidateRequest(UpdateGameTypeCommand request)
-    {
-        if (string.IsNullOrWhiteSpace(request.Name))
-        {
-            throw new ValidationException("GameType Name is required");
-        }
-
-        if (request.Id < 1)
-        {
-            throw new ValidationException("Invalid GameTypeId");
-        }
     }
 
     private async Task<GameType> GetGameTypeIfExists(UpdateGameTypeCommand request, CancellationToken cancellationToken)
@@ -60,6 +46,18 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
         }
 
         return existingGameType;
+    }
+}
+
+public class UpdateGameTypeValidator : AbstractValidator<UpdateGameTypeCommand>
+{
+    public UpdateGameTypeValidator()
+    {
+        RuleFor(gameType => gameType.Name)
+           .NotEmpty()
+           .MaximumLength(50);
+
+        RuleFor(gameType => gameType.Id > 0);
     }
 }
 
