@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using OpenPlay_API.Infrastructure.Exceptions.Common;
+using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 
 namespace OpenPlay_API.Infrastructure.Exceptions;
 
@@ -29,6 +30,7 @@ public class GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExcep
         return ex switch
         {
             AppException appEx => appEx.ToProblemDetails(),
+            BadRequestException badRequest => badRequest.ToProblemDetails(),
 
             _ => new ProblemDetails
             {

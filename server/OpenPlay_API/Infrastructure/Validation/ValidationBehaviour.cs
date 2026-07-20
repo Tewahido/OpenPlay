@@ -1,12 +1,10 @@
 ﻿using FluentValidation;
 using MediatR;
-using ValidationException = OpenPlay_API.Infrastructure.Exceptions.CustomExceptions.ValidationException;
+using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 
 namespace OpenPlay_API.Infrastructure.Middleware;
 
-public sealed class ValidationBehaviour<TRequest, TResponse>
-    : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
+public sealed class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse> where TRequest : IRequest<TResponse>
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -39,7 +37,7 @@ public sealed class ValidationBehaviour<TRequest, TResponse>
 
         if (failures.Count > 0)
         {
-            throw new ValidationException(failures);
+            throw new BadRequestException(failures);
         }
 
         return await next();
