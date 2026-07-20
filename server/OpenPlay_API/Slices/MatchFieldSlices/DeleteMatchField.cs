@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenPlay_API.Domain.Entities;
@@ -7,6 +8,7 @@ using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 using OpenPlay_API.Slices.Common;
 using Swashbuckle.AspNetCore.Annotations;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace OpenPlay_API.Slices.MatchFieldSlices;
 
@@ -20,22 +22,12 @@ public class DeleteMatchFieldHandler(OpenPlayDbContext context)
 {
     public async Task<Unit> Handle(DeleteMatchFieldCommand request, CancellationToken cancellationToken)
     {
-        ValidateRequest(request);
-
         var existingMatchField = await GetMatchFieldIfExists(request, cancellationToken);
 
         context.MatchFields.Remove(existingMatchField);
         await context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
-    }
-
-    private void ValidateRequest(DeleteMatchFieldCommand request)
-    {
-        if (request.Id == Guid.Empty)
-        {
-            throw new ValidationException($"Invalid MatchFieldId: {request.Id}");
-        }
     }
 
     private async Task<MatchField> GetMatchFieldIfExists(DeleteMatchFieldCommand request, CancellationToken cancellationToken)
@@ -49,6 +41,16 @@ public class DeleteMatchFieldHandler(OpenPlayDbContext context)
         }
 
         return existingMatchField;
+    }
+}
+
+public class DeleteGameTypeValidator : AbstractValidator<DeleteMatchFieldCommand>
+{
+    public DeleteGameTypeValidator()
+    {
+        RuleFor(command => command.Id)
+            .NotEmpty()
+            .WithMessage("Invalid Match Field ID");
     }
 }
 

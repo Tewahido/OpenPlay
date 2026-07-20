@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenPlay_API.Domain.Entities;
@@ -32,9 +33,7 @@ public class CreateMatchFieldHandler(OpenPlayDbContext context)
 {
     public async Task<MatchField> Handle(CreateMatchFieldCommand request, CancellationToken cancellationToken)
     {
-        ValidateRequest(request);
-
-        await ValidateGameTypeExists(request, cancellationToken);
+        await CheckIfGameTypeExists(request, cancellationToken);
 
         var normalizedName = request.Name.Trim();
         var normalizedAddress = request.Address.Trim();
@@ -70,20 +69,7 @@ public class CreateMatchFieldHandler(OpenPlayDbContext context)
         }
     }
 
-    private void ValidateRequest(CreateMatchFieldCommand request)
-    {
-        if (string.IsNullOrWhiteSpace(request.Name))
-        {
-            throw new ValidationException("MatchField name is required");
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Address))
-        {
-            throw new ValidationException("Address is required");
-        }
-    }
-
-    private async Task ValidateGameTypeExists(CreateMatchFieldCommand request, CancellationToken cancellationToken)
+    private async Task CheckIfGameTypeExists(CreateMatchFieldCommand request, CancellationToken cancellationToken)
     {
         var gameTypeExists = await context.GameTypes
             .AnyAsync(gt => gt.GameTypeId == request.GameTypeId, cancellationToken);
@@ -92,6 +78,34 @@ public class CreateMatchFieldHandler(OpenPlayDbContext context)
         {
             throw new NotFoundException($"GameType with ID {request.GameTypeId} not found");
         }
+    }
+}
+
+public class CreateMatchFieldValidator : AbstractValidator<CreateMatchFieldCommand>
+{
+    public CreateMatchFieldValidator()
+    {
+        RuleFor(matchField => matchField.Name)
+            .NotEmpty()
+            .MaximumLength(100)
+            .WithMessage("Invalid Match Field Name");
+
+        RuleFor(matchField => matchField.Address)
+            .NotEmpty()
+            .MaximumLength(200)
+            .WithMessage("Invalid Match Field Address");
+
+        RuleFor(matchField => matchField.Latitude)
+            .InclusiveBetween(-90, 90)
+            .WithMessage("Latitude must be between -90 and 90");
+
+        RuleFor(matchField => matchField.Longitude)
+            .InclusiveBetween(-180, 180)
+            .WithMessage("Longitude must be between -180 and 180");
+
+        RuleFor(matchField => matchField.GameTypeId)
+            .GreaterThan(0)
+            .WithMessage("Invalid Match Field ID");
     }
 }
 

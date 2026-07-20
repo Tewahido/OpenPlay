@@ -1,4 +1,4 @@
-﻿using Azure.Core;
+﻿using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,20 +15,10 @@ public record GetMatchFieldQuery(Guid Id) : IRequest<MatchField>;
 public class GetMatchFieldHandler(OpenPlayDbContext context): IRequestHandler<GetMatchFieldQuery, MatchField>
 {
     public async Task<MatchField> Handle(GetMatchFieldQuery query, CancellationToken cancellationToken)
-    {
-        ValidateQuery(query);
-
+    { 
         var matchField = await GetMatcFieldIfExists(query, cancellationToken);
 
         return matchField;
-    }
-
-    private void ValidateQuery(GetMatchFieldQuery query) 
-    {
-        if (query.Id == Guid.Empty)
-        {
-            throw new ValidationException("Invalid MatchFieldId");
-        }
     }
 
     private async Task<MatchField> GetMatcFieldIfExists(GetMatchFieldQuery query, CancellationToken cancellationToken)
@@ -43,6 +33,16 @@ public class GetMatchFieldHandler(OpenPlayDbContext context): IRequestHandler<Ge
         }
 
         return matchField;
+    }
+}
+
+public class GetMatchFieldValidator : AbstractValidator<GetMatchFieldQuery>
+{
+    public GetMatchFieldValidator()
+    {
+        RuleFor(x => x.Id)
+           .NotEmpty()
+           .WithMessage("Invalid Match Field ID");
     }
 }
 

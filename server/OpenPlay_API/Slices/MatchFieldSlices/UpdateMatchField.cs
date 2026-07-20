@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenPlay_API.Domain.Entities;
@@ -43,40 +44,25 @@ public class UpdateMatchFieldHandler(OpenPlayDbContext context)
 {
     public async Task<Unit> Handle(UpdateMatchFieldCommand request, CancellationToken cancellationToken)
     {
-        ValidateRequest(request, cancellationToken);
-
         var existingMatchField = await GetMatchFieldIfExists(request, cancellationToken);
 
         // Ensure GameType exists
         await ValidateGameTypeExists(request, cancellationToken);
 
-        existingMatchField.Name = request.Name.Trim();
-        existingMatchField.Longitude = request.Longitude;
-        existingMatchField.Latitude = request.Latitude;
-        existingMatchField.Address = request.Address.Trim();
-        existingMatchField.GameTypeId = request.GameTypeId;
+        MapNewMatchFieldProperties(request, existingMatchField);
 
         await context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
     }
 
-    private void ValidateRequest(UpdateMatchFieldCommand request, CancellationToken cancellationToken)
+    private void MapNewMatchFieldProperties(UpdateMatchFieldCommand request, MatchField existingMatchField)
     {
-        if (request.Id == Guid.Empty)
-        {
-            throw new ValidationException("Invalid MatchFieldId");
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Name))
-        {
-            throw new ValidationException("MatchField Name is required");
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Address))
-        {
-            throw new ValidationException("Address is required");
-        }
+        existingMatchField.Name = request.Name.Trim();
+        existingMatchField.Longitude = request.Longitude;
+        existingMatchField.Latitude = request.Latitude;
+        existingMatchField.Address = request.Address.Trim();
+        existingMatchField.GameTypeId = request.GameTypeId;
     }
 
     private async Task<MatchField> GetMatchFieldIfExists(UpdateMatchFieldCommand request, CancellationToken cancellationToken)
@@ -101,6 +87,34 @@ public class UpdateMatchFieldHandler(OpenPlayDbContext context)
         {
             throw new NotFoundException($"GameType {request.GameTypeId} not found");
         }
+    }
+}
+
+public class UpdateMatchFieldValidator : AbstractValidator<UpdateMatchFieldCommand>
+{
+    public UpdateMatchFieldValidator()
+    {
+        RuleFor(matchField => matchField.Name)
+            .NotEmpty()
+            .MaximumLength(100)
+            .WithMessage("Invalid Match Field Name");
+
+        RuleFor(matchField => matchField.Address)
+            .NotEmpty()
+            .MaximumLength(200)
+            .WithMessage("Invalid Match Field Address");
+
+        RuleFor(matchField => matchField.Latitude)
+            .InclusiveBetween(-90, 90)
+            .WithMessage("Latitude must be between -90 and 90");
+
+        RuleFor(matchField => matchField.Longitude)
+            .InclusiveBetween(-180, 180)
+            .WithMessage("Longitude must be between -180 and 180");
+
+        RuleFor(matchField => matchField.GameTypeId)
+            .GreaterThan(0)
+            .WithMessage("Invalid Match Field ID");
     }
 }
 
