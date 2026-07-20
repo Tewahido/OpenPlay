@@ -47,7 +47,9 @@ public class DeleteGameTypeValidator : AbstractValidator<DeleteGameTypeCommand>
 {
     public DeleteGameTypeValidator()
     {
-        RuleFor(gameType => gameType.Id > 0);
+        RuleFor(command => command.Id)
+            .GreaterThan(0)
+            .WithMessage("Invalid Game Type ID");
     }
 }
 

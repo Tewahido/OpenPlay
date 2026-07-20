@@ -53,11 +53,14 @@ public class UpdateGameTypeValidator : AbstractValidator<UpdateGameTypeCommand>
 {
     public UpdateGameTypeValidator()
     {
-        RuleFor(gameType => gameType.Name)
+        RuleFor(command => command.Name)
            .NotEmpty()
-           .MaximumLength(50);
+           .MaximumLength(50)
+           .WithMessage("Invalid Game Type Name");
 
-        RuleFor(gameType => gameType.Id > 0);
+        RuleFor(command => command.Id)
+            .GreaterThan(0)
+            .WithMessage("Invalid Game Type ID");
     }
 }
 

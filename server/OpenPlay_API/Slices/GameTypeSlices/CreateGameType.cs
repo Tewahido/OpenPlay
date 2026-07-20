@@ -50,9 +50,10 @@ public class CreateGameTypeValidator : AbstractValidator<CreateGameTypeCommand>
 {
     public CreateGameTypeValidator()
     {
-        RuleFor(gameType => gameType.Name)
+        RuleFor(command => command.Name)
             .NotEmpty()
-            .MaximumLength(50);
+            .MaximumLength(50)
+            .WithMessage("Invalid Game Type Name");
     }
 }
 
