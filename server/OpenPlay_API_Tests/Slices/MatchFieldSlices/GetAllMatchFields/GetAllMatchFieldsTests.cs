@@ -2,7 +2,7 @@ using OpenPlay_API_Tests.Common;
 using static OpenPlay_API_Tests.Common.GameTypeTestDataFactory;
 using static OpenPlay_API_Tests.Slices.MatchFieldSlices.MatchFieldTestDataFactory;
 
-namespace OpenPlay_API_Tests.Slices.MatchFieldSlices;
+namespace OpenPlay_API_Tests.Slices.MatchFieldSlices.GetAllMatchFields;
 
 public class GetAllMatchFieldsTests : SliceTestBase
 {
