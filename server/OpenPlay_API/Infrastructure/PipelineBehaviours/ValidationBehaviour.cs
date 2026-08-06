@@ -2,7 +2,7 @@
 using MediatR;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 
-namespace OpenPlay_API.Infrastructure.Middleware;
+namespace OpenPlay_API.Infrastructure.PipelineBehaviours;
 
 public sealed class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse> where TRequest : IRequest<TResponse>
 {

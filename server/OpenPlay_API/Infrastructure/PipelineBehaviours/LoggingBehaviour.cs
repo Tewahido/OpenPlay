@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using System.Diagnostics;
 
-namespace OpenPlay_API.Infrastructure.Logging;
+namespace OpenPlay_API.Infrastructure.PipelineBehaviours;
 
 public class LoggingBehaviour<TRequest, TResponse>(ILogger<LoggingBehaviour<TRequest, TResponse>> logger, IHostEnvironment env): IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>

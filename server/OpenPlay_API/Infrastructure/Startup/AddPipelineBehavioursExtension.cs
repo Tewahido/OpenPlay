@@ -1,7 +1,6 @@
 using FluentValidation;
 using MediatR;
-using OpenPlay_API.Infrastructure.Logging;
-using OpenPlay_API.Infrastructure.Middleware;
+using OpenPlay_API.Infrastructure.PipelineBehaviours;
 
 namespace OpenPlay_API.Infrastructure.Startup;
 
