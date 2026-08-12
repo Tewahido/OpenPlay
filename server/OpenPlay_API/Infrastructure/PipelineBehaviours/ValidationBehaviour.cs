@@ -22,9 +22,9 @@ public sealed class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavior
 
         var context = new ValidationContext<TRequest>(request);
 
-        var validationResults = await Task.WhenAll(
-            _validators.Select(v =>
-                v.ValidateAsync(context, cancellationToken)));
+        var validationTasks = _validators.Select(v => v.ValidateAsync(context, cancellationToken));
+
+        var validationResults = await Task.WhenAll(validationTasks);
 
         var failures = validationResults
             .SelectMany(result => result.Errors)
