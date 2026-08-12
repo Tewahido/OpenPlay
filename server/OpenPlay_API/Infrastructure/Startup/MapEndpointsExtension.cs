@@ -21,8 +21,6 @@ public static class MapEndpointsExtension
 
             var group = app.MapGroup($"/api/{routePrefix}");
 
-            group.WithTags(type.Name.Replace("Endpoints", ""));
-
             instance.Map(group);
         }
 
