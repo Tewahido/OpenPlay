@@ -1,4 +1,5 @@
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
+using OpenPlay_API.Slices.MatchFieldSlices;
 using OpenPlay_API_Tests.Common;
 using static OpenPlay_API_Tests.Common.GameTypeTestDataFactory;
 using static OpenPlay_API_Tests.Slices.MatchFieldSlices.MatchFieldTestDataFactory;
@@ -18,7 +19,7 @@ public class DeleteMatchFieldTests : SliceTestBase
         DbContext.MatchFields.Add(existingMatchField);
         await DbContext.SaveChangesAsync();
 
-        var deleteMatchFieldCommand = BuildDeleteMatchFieldCommand(existingMatchField.MatchFieldId);
+        var deleteMatchFieldCommand = new DeleteMatchFieldCommand(existingMatchField.MatchFieldId);
 
         //Act
         await Sender.Send(deleteMatchFieldCommand);
@@ -32,7 +33,7 @@ public class DeleteMatchFieldTests : SliceTestBase
     {
         //Arrange
         var nonExistentMatchFieldId = Guid.NewGuid();
-        var deleteMatchFieldCommand = BuildDeleteMatchFieldCommand(nonExistentMatchFieldId);
+        var deleteMatchFieldCommand = new DeleteMatchFieldCommand(nonExistentMatchFieldId);
 
         //Act
         var act = () => Sender.Send(deleteMatchFieldCommand);

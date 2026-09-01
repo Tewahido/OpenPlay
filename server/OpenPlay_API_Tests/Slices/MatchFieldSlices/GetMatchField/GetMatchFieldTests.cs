@@ -1,4 +1,5 @@
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
+using OpenPlay_API.Slices.MatchFieldSlices;
 using OpenPlay_API_Tests.Common;
 using static OpenPlay_API_Tests.Common.GameTypeTestDataFactory;
 using static OpenPlay_API_Tests.Slices.MatchFieldSlices.MatchFieldTestDataFactory;
@@ -18,7 +19,7 @@ public class GetMatchFieldTests : SliceTestBase
         DbContext.MatchFields.Add(existingMatchField);
         await DbContext.SaveChangesAsync();
 
-        var getMatchFieldQuery = BuildGetMatchFieldQuery(existingMatchField.MatchFieldId);
+        var getMatchFieldQuery = new GetMatchFieldQuery(existingMatchField.MatchFieldId);
 
         //Act
         var retrievedMatchField = await Sender.Send(getMatchFieldQuery);
@@ -33,7 +34,7 @@ public class GetMatchFieldTests : SliceTestBase
     {
         //Arrange
         var nonExistentMatchFieldId = Guid.NewGuid();
-        var getMatchFieldQuery = BuildGetMatchFieldQuery(nonExistentMatchFieldId);
+        var getMatchFieldQuery = new GetMatchFieldQuery(nonExistentMatchFieldId);
 
         //Act
         var act = () => Sender.Send(getMatchFieldQuery);

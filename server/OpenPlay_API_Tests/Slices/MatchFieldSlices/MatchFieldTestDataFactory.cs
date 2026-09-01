@@ -44,19 +44,4 @@ public static class MatchFieldTestDataFactory
     {
         return new UpdateMatchFieldCommand(id, name, longitude, latitude, address, gameTypeId);
     }
-
-    public static DeleteMatchFieldCommand BuildDeleteMatchFieldCommand(Guid id)
-    {
-        return new DeleteMatchFieldCommand(id);
-    }
-
-    public static GetMatchFieldQuery BuildGetMatchFieldQuery(Guid id)
-    {
-        return new GetMatchFieldQuery(id);
-    }
-
-    public static GetAllMatchFieldsQuery BuildGetAllMatchFieldsQuery()
-    {
-        return new GetAllMatchFieldsQuery();
-    }
 }

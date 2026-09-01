@@ -1,5 +1,4 @@
 using OpenPlay_API.Slices.MatchFieldSlices;
-using static OpenPlay_API_Tests.Slices.MatchFieldSlices.MatchFieldTestDataFactory;
 
 namespace OpenPlay_API_Tests.Slices.MatchFieldSlices.DeleteMatchField;
 
@@ -11,7 +10,7 @@ public class DeleteMatchFieldValidatorTests
     public void GIVEN_ValidId_WHEN_Validating_THEN_ReturnNoValidationErrors()
     {
         //Arrange
-        var deleteMatchFieldCommand = BuildDeleteMatchFieldCommand(Guid.NewGuid());
+        var deleteMatchFieldCommand = new DeleteMatchFieldCommand(Guid.NewGuid());
 
         //Act
         var validationResult = _validator.Validate(deleteMatchFieldCommand);
@@ -24,7 +23,7 @@ public class DeleteMatchFieldValidatorTests
     public void GIVEN_EmptyId_WHEN_Validating_THEN_ReturnValidationErrorForId()
     {
         //Arrange
-        var deleteMatchFieldCommand = BuildDeleteMatchFieldCommand(Guid.Empty);
+        var deleteMatchFieldCommand = new DeleteMatchFieldCommand(Guid.Empty);
 
         //Act
         var validationResult = _validator.Validate(deleteMatchFieldCommand);

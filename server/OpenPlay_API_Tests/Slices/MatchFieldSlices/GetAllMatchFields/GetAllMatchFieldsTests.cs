@@ -1,3 +1,4 @@
+using OpenPlay_API.Slices.MatchFieldSlices;
 using OpenPlay_API_Tests.Common;
 using static OpenPlay_API_Tests.Common.GameTypeTestDataFactory;
 using static OpenPlay_API_Tests.Slices.MatchFieldSlices.MatchFieldTestDataFactory;
@@ -10,7 +11,7 @@ public class GetAllMatchFieldsTests : SliceTestBase
     public async Task GIVEN_NoMatchFields_WHEN_GettingAllMatchFields_THEN_ReturnEmptyList()
     {
         //Arrange
-        var getAllMatchFieldsQuery = BuildGetAllMatchFieldsQuery();
+        var getAllMatchFieldsQuery = new GetAllMatchFieldsQuery();
 
         //Act
         var matchFields = await Sender.Send(getAllMatchFieldsQuery);
@@ -31,7 +32,7 @@ public class GetAllMatchFieldsTests : SliceTestBase
         DbContext.MatchFields.AddRange(firstMatchField, secondMatchField);
         await DbContext.SaveChangesAsync();
 
-        var getAllMatchFieldsQuery = BuildGetAllMatchFieldsQuery();
+        var getAllMatchFieldsQuery = new GetAllMatchFieldsQuery();
 
         //Act
         var matchFields = await Sender.Send(getAllMatchFieldsQuery);
