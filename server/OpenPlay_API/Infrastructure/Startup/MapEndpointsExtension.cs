@@ -3,7 +3,7 @@ using System.Reflection;
 
 namespace OpenPlay_API.Infrastructure.Extensions;
 
-public static class WebApplicationExtensions
+public static class MapEndpointsExtension
 {
     public static WebApplication MapEndpoints(this WebApplication app)
     {
@@ -20,8 +20,6 @@ public static class WebApplicationExtensions
             var routePrefix = instance.RoutePrefix;
 
             var group = app.MapGroup($"/api/{routePrefix}");
-
-            group.WithTags(type.Name.Replace("Endpoints", ""));
 
             instance.Map(group);
         }

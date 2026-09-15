@@ -6,9 +6,9 @@ public partial class MatchField
 
     public string Name { get; set; } = null!;
 
-    public double Longitude { get; set; }
+    public float Longitude { get; set; }
 
-    public double Latitude { get; set; }
+    public float Latitude { get; set; }
 
     public string Address { get; set; } = null!;
 

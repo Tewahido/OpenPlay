@@ -1,10 +1,13 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using OpenPlay_API.Domain.Entities;
 using OpenPlay_API.Domain.Interfaces;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions.CustomExceptions;
 using OpenPlay_API.Slices.Common;
 using Swashbuckle.AspNetCore.Annotations;
+using System.Threading;
 
 namespace OpenPlay_API.Slices.GameTypeSlices;
 
@@ -24,16 +27,17 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
 {
     public async Task<Unit> Handle(UpdateGameTypeCommand request, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Name))
-        {
-            throw new ValidationException("GameType Name is required");
-        }
+        var existingGameType = await GetGameTypeIfExists(request, cancellationToken);
 
-        if (request.Id < 1)
-        {
-            throw new ValidationException("Invalid GameTypeId");
-        }
+        existingGameType.Name = request.Name.Trim();
 
+        await context.SaveChangesAsync(cancellationToken);
+
+        return Unit.Value;
+    }
+
+    private async Task<GameType> GetGameTypeIfExists(UpdateGameTypeCommand request, CancellationToken cancellationToken)
+    {
         var existingGameType = await context.GameTypes.FindAsync(request.Id, cancellationToken);
 
         if (existingGameType is null)
@@ -41,11 +45,22 @@ public class UpdateGameTypeHandler(OpenPlayDbContext context) : IRequestHandler<
             throw new NotFoundException($"GameType {request.Id} not found");
         }
 
-        existingGameType.Name = request.Name.Trim();
+        return existingGameType;
+    }
+}
 
-        await context.SaveChangesAsync(cancellationToken);
+public class UpdateGameTypeValidator : AbstractValidator<UpdateGameTypeCommand>
+{
+    public UpdateGameTypeValidator()
+    {
+        RuleFor(command => command.Name)
+           .NotEmpty()
+           .MaximumLength(50)
+           .WithMessage("Invalid Game Type Name");
 
-        return Unit.Value;
+        RuleFor(command => command.Id)
+            .GreaterThan(0)
+            .WithMessage("Invalid Game Type ID");
     }
 }
 

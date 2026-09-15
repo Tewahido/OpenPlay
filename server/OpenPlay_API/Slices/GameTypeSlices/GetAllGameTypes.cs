@@ -8,16 +8,16 @@ using OpenPlay_API.Slices.Common;
 
 namespace OpenPlay_API.Slices.GameTypeSlices;
 
-public record GetGameTypesQuery : IRequest<List<GameType>>;
-public class GetGameTypesHandler(OpenPlayDbContext context) : IRequestHandler<GetGameTypesQuery, List<GameType>>
+public record GetAllGameTypesQuery : IRequest<List<GameType>>;
+public class GetAllGameTypesHandler(OpenPlayDbContext context) : IRequestHandler<GetAllGameTypesQuery, List<GameType>>
 {
-    public async Task<List<GameType>> Handle(GetGameTypesQuery request, CancellationToken cancellationToken)
+    public async Task<List<GameType>> Handle(GetAllGameTypesQuery request, CancellationToken cancellationToken)
     {
         return await context.GameTypes.ToListAsync(cancellationToken);
     }
 }
 
-public class GetGameTypesEndpointMapper : IEndpointMapper
+public class GetAllGameTypesEndpointMapper : IEndpointMapper
 {
     public string RoutePrefix => Constants.GameTypeRoutePrefix;
 
@@ -28,7 +28,7 @@ public class GetGameTypesEndpointMapper : IEndpointMapper
         // GET /api/gametypes
         groupBuilder.MapGet("/", async ([FromServices] ISender sender, CancellationToken ct) =>
         {
-            var result = await sender.Send(new GetGameTypesQuery(), ct);
+            var result = await sender.Send(new GetAllGameTypesQuery(), ct);
             return TypedResults.Ok(result);
         })
         .WithName("GetGameTypes")

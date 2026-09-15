@@ -4,7 +4,7 @@ using OpenPlay_API.Application.Config;
 using OpenPlay_API.Infrastructure.Data;
 using OpenPlay_API.Infrastructure.Exceptions;
 using OpenPlay_API.Infrastructure.Extensions;
-using OpenPlay_API.Infrastructure.Logging;
+using OpenPlay_API.Infrastructure.Startup;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +17,7 @@ builder.Services.AddProblemDetails();
 
 builder.Services.AddMediatR(typeof(Program).Assembly);
 
-builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
+builder.AddPipelineBehaviours();
 
 builder.Services.AddAuthorization();
 
@@ -25,16 +25,7 @@ builder.Services.AddEndpointsApiExplorer();
 
 var appMetadata = builder.Configuration.GetSection(AppMetadataOptions.AppMetadataSectionName).Get<AppMetadataOptions>()!;
 
-builder.Services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc(appMetadata.Version, new()
-    {
-        Title = appMetadata.Title,
-        Version = appMetadata.Version
-    });
-
-    options.EnableAnnotations();
-});
+builder.AddSwaggerServices();
 
 var app = builder.Build();
 
